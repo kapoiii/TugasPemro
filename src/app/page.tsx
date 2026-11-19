@@ -45,10 +45,10 @@ export default function BerandaPage() {
             </Link>
           </div>
 
-          <div className="relative max-w-5xl mx-auto rounded-gemini overflow-hidden border border-[var(--border-light)] dark:border-slate-700 shadow-elevated group aspect-[2/1]">
+          <div className="relative max-w-5xl mx-auto rounded-gemini overflow-hidden border border-[var(--border-light)] dark:border-slate-700 shadow-elevated group aspect-[2/1] bg-slate-100 dark:bg-slate-800">
             <Image
-              src={content.general.heroImage}
-              alt={content.general.schoolName}
+              src={content.general.heroImage || '/images/gedung-sekolah.jpg'}
+              alt={content.general.schoolName || 'Gedung SMA Nusantara Bangsa'}
               fill
               className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-700 ease-in-out"
               priority

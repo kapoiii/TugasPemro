@@ -4,7 +4,7 @@
     "heroBadge": "Sekolah Terbaik Kota 2025",
     "heroTitle": "Mewujudkan Generasi Cerdas & Berkarakter",
     "heroSubtitle": "SMA Nusantara Bangsa berkomitmen menghadirkan pendidikan berkualitas tinggi yang membangun karakter, kreativitas, dan kompetensi siswa untuk menghadapi masa depan.",
-    "heroImage": "https://prinsipbisnis.com/wp-content/uploads/2025/03/Gedung-Kelas-Ikhwan-scaled-1.jpg",
+    "heroImage": "/images/gedung-sekolah.jpg",
     "stats": [
       { "num": "1.240+", "label": "Siswa Aktif" },
       { "num": "78", "label": "Guru & Staf" },
@@ -318,7 +318,7 @@
   "profil": {
     "sejarahP1": "SMA Nusantara Bangsa didirikan pada tahun 1996 oleh Yayasan Pendidikan Nusantara sebagai respons atas kebutuhan masyarakat akan lembaga pendidikan menengah berkualitas di Kota Cerdas. Berawal dari 3 kelas dan 87 siswa, kini sekolah ini telah berkembang pesat.",
     "sejarahP2": "Selama 30 tahun perjalanannya, kami telah menghasilkan ribuan alumni yang tersebar di berbagai penjuru Indonesia dan mancanegara, berkiprah di bidang pemerintahan, pendidikan, industri, dan kewirausahaan.",
-    "gedungFoto": "https://prinsipbisnis.com/wp-content/uploads/2025/03/Gedung-Kelas-Ikhwan-scaled-1.jpg",
+    "gedungFoto": "/images/gedung-sekolah.jpg",
     "visi": "Menjadi sekolah unggul yang melahirkan generasi cerdas, berkarakter mulia, berwawasan global, dan berdaya saing tinggi.",
     "misi": [
       "Menyelenggarakan pembelajaran inovatif berbasis Kurikulum Merdeka.",

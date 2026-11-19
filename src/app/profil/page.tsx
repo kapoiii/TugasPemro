@@ -32,9 +32,9 @@ export default function ProfilPage() {
       {/* Sejarah */}
       <section className="py-20 bg-white">
         <div className="max-w-[1200px] mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
-          <div className="rounded-gemini overflow-hidden shadow-elevated relative aspect-[4/3] w-full">
+          <div className="rounded-gemini overflow-hidden shadow-elevated relative aspect-[4/3] w-full bg-slate-100 dark:bg-slate-800">
             <Image
-              src={profil.gedungFoto || content.general.heroImage}
+              src={profil.gedungFoto || content.general.heroImage || '/images/gedung-sekolah.jpg'}
               alt="Gedung SMA Nusantara Bangsa"
               fill
               className="w-full h-full object-cover"
