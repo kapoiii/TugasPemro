@@ -350,7 +350,7 @@ export default function SiswaDashboardPage() {
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [router])
 
   const [checkingRaport, setCheckingRaport] = useState(false)
 

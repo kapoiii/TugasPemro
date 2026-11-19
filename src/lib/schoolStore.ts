@@ -3,7 +3,6 @@ import path from 'path'
 import os from 'os'
 
 declare global {
-  // eslint-disable-next-line no-var
   var __schoolDb: SchoolDatabase | undefined
 }
 

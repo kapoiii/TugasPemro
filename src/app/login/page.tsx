@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { Lock, User, LogIn, School, AlertCircle } from 'lucide-react'
 
 export default function LoginPage() {
@@ -215,17 +216,17 @@ export default function LoginPage() {
         <div className="mt-8 pt-6 border-t border-slate-100 text-center space-y-3">
           <p className="text-xs text-slate-500">
             Calon Siswa Baru?{' '}
-            <a href="/ppdb/daftar" className="text-blue-600 font-semibold hover:underline">
+            <Link href="/ppdb/daftar" className="text-blue-600 font-semibold hover:underline">
               Pendaftaran PPDB Online
-            </a>
+            </Link>
             <span className="block text-[11px] text-slate-400 mt-0.5">
               (Akun portal akademik akan diterbitkan resmi oleh Admin Sekolah setelah dinyatakan lolos seleksi)
             </span>
           </p>
           <div className="pt-2">
-            <a href="/" className="inline-flex items-center gap-1.5 text-xs text-slate-600 hover:text-slate-900 font-medium transition-colors">
+            <Link href="/" className="inline-flex items-center gap-1.5 text-xs text-slate-600 hover:text-slate-900 font-medium transition-colors">
               ← Kembali ke Website Utama
-            </a>
+            </Link>
           </div>
           <p className="text-[11px] text-slate-400">
             Protected by Role-Based Access Control (RBAC) & Next.js Secure Cookies

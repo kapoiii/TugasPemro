@@ -452,6 +452,69 @@ export default function GuruDashboardPage() {
     setTimeout(() => setFeedback(null), 4000)
   }
 
+  // --- Grade Table Builder ---
+  const initGradesForClass = useCallback((
+    students: SiswaItem[],
+    existingGrades: Array<{
+      siswaId: string
+      mapelId?: string
+      nilaiTugas: number
+      nilaiUh?: number
+      nilaiUts: number
+      nilaiUas: number
+      nilaiPraktik: number
+      nilaiSikap: number
+      nilaiAkhir: number
+      predikat: string
+      catatan?: string
+    }>,
+    mapelId: string,
+    customBobot?: { tugas: number; uh: number; uts: number; uas: number }
+  ) => {
+    const bobot = customBobot || bobotNilai
+    const sumW = bobot.tugas + bobot.uh + bobot.uts + bobot.uas || 100
+
+    const rows: NilaiRow[] = students.map((s) => {
+      const match = existingGrades.find(
+        (g) => (g.siswaId === s.id || g.siswaId === s.userId) && (!g.mapelId || g.mapelId === mapelId)
+      )
+      const t = match?.nilaiTugas ?? 80
+      const uh = match?.nilaiUh ?? match?.nilaiTugas ?? 80
+      const uts = match?.nilaiUts ?? 80
+      const uas = match?.nilaiUas ?? 80
+      const prk = match?.nilaiPraktik ?? 85
+      const skp = match?.nilaiSikap ?? 90
+
+      const calculatedAkhir = Number(
+        ((t * bobot.tugas + uh * bobot.uh + uts * bobot.uts + uas * bobot.uas) / sumW).toFixed(2)
+      )
+
+      let pred = match?.predikat ?? 'B'
+      if (calculatedAkhir >= 88) pred = 'A'
+      else if (calculatedAkhir >= 78) pred = 'B'
+      else if (calculatedAkhir >= 68) pred = 'C'
+      else pred = 'D'
+
+      return {
+        siswaId: s.id,
+        mapelId,
+        namaLengkap: s.namaLengkap,
+        nis: s.nis,
+        nisn: s.nisn,
+        nilaiTugas: t,
+        nilaiUh: uh,
+        nilaiUts: uts,
+        nilaiUas: uas,
+        nilaiPraktik: prk,
+        nilaiSikap: skp,
+        nilaiAkhir: calculatedAkhir,
+        predikat: pred,
+        catatan: match?.catatan || '',
+      }
+    })
+    setNilaiRows(rows)
+  }, [bobotNilai])
+
   // --- Initial Data Load ---
   const loadPortalData = useCallback(async () => {
     setLoading(true)
@@ -596,7 +659,7 @@ export default function GuruDashboardPage() {
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [router, initGradesForClass])
 
   useEffect(() => {
     loadPortalData()
@@ -613,69 +676,6 @@ export default function GuruDashboardPage() {
       }
     }
   }, [loadPortalData])
-
-  // --- Grade Table Builder ---
-  const initGradesForClass = (
-    students: SiswaItem[],
-    existingGrades: Array<{
-      siswaId: string
-      mapelId?: string
-      nilaiTugas: number
-      nilaiUh?: number
-      nilaiUts: number
-      nilaiUas: number
-      nilaiPraktik: number
-      nilaiSikap: number
-      nilaiAkhir: number
-      predikat: string
-      catatan?: string
-    }>,
-    mapelId: string,
-    customBobot?: { tugas: number; uh: number; uts: number; uas: number }
-  ) => {
-    const bobot = customBobot || bobotNilai
-    const sumW = bobot.tugas + bobot.uh + bobot.uts + bobot.uas || 100
-
-    const rows: NilaiRow[] = students.map((s) => {
-      const match = existingGrades.find(
-        (g) => (g.siswaId === s.id || g.siswaId === s.userId) && (!g.mapelId || g.mapelId === mapelId)
-      )
-      const t = match?.nilaiTugas ?? 80
-      const uh = match?.nilaiUh ?? match?.nilaiTugas ?? 80
-      const uts = match?.nilaiUts ?? 80
-      const uas = match?.nilaiUas ?? 80
-      const prk = match?.nilaiPraktik ?? 85
-      const skp = match?.nilaiSikap ?? 90
-
-      const calculatedAkhir = Number(
-        ((t * bobot.tugas + uh * bobot.uh + uts * bobot.uts + uas * bobot.uas) / sumW).toFixed(2)
-      )
-
-      let pred = match?.predikat ?? 'B'
-      if (calculatedAkhir >= 88) pred = 'A'
-      else if (calculatedAkhir >= 78) pred = 'B'
-      else if (calculatedAkhir >= 68) pred = 'C'
-      else pred = 'D'
-
-      return {
-        siswaId: s.id,
-        mapelId,
-        namaLengkap: s.namaLengkap,
-        nis: s.nis,
-        nisn: s.nisn,
-        nilaiTugas: t,
-        nilaiUh: uh,
-        nilaiUts: uts,
-        nilaiUas: uas,
-        nilaiPraktik: prk,
-        nilaiSikap: skp,
-        nilaiAkhir: calculatedAkhir,
-        predikat: pred,
-        catatan: match?.catatan || '',
-      }
-    })
-    setNilaiRows(rows)
-  }
 
   // Handle Class Switch in Nilai
   const handleKelasNilaiChange = async (kId: string) => {
@@ -3261,7 +3261,7 @@ export default function GuruDashboardPage() {
                   <div className="space-y-4">
                     {taskList.length === 0 ? (
                       <div className="bg-white p-12 text-center rounded-2xl border border-slate-200 text-slate-400">
-                        Belum ada tugas yang dibuat. Silakan klik tombol "Buat Tugas Baru".
+                        Belum ada tugas yang dibuat. Silakan klik tombol &quot;Buat Tugas Baru&quot;.
                       </div>
                     ) : (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -3340,7 +3340,7 @@ export default function GuruDashboardPage() {
                   <div className="space-y-4">
                     {materiList.length === 0 ? (
                       <div className="bg-white p-12 text-center rounded-2xl border border-slate-200 text-slate-400">
-                        Belum ada materi pelajaran yang diunggah. Silakan klik "Unggah Materi".
+                        Belum ada materi pelajaran yang diunggah. Silakan klik &quot;Unggah Materi&quot;.
                       </div>
                     ) : (
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
