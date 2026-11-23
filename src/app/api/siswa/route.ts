@@ -31,6 +31,8 @@ export async function GET(request: NextRequest) {
           nisn: u.siswaProfile!.nisn,
           kelasId: u.siswaProfile!.kelasId,
           jenisKelamin: u.siswaProfile!.jenisKelamin || 'L',
+          tempatLahir: u.siswaProfile!.tempatLahir || 'Jakarta',
+          tanggalLahir: u.siswaProfile!.tanggalLahir || '2008-01-01',
           noHp: u.siswaProfile!.noHp || '-',
           alamat: u.siswaProfile!.alamat || '-',
           namaOrangTua: u.siswaProfile!.namaOrangTua || '-',

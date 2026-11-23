@@ -32,9 +32,18 @@ import {
   Unlock,
   Eye,
   EyeOff,
+  Filter,
+  Sliders,
 } from 'lucide-react'
 import WebsiteContentManager from '@/components/admin/WebsiteContentManager'
 import ThemeToggle from '@/components/ThemeToggle'
+import {
+  AlphabetFilterMode,
+  DualAttributeFilter,
+  matchesAlphabetFilter,
+  matchesTwoAttributes,
+} from '@/lib/filterAndReportUtils'
+import LaporanUsiaTable from '@/components/laporan/LaporanUsiaTable'
 
 interface UserItem {
   id: string
@@ -48,12 +57,19 @@ interface UserItem {
     nis: string
     nisn: string
     namaLengkap: string
+    jenisKelamin?: string
+    tanggalLahir?: string
+    tempatLahir?: string
     kelas?: { namaKelas: string }
   }
   guruProfile?: {
     nip: string
     namaLengkap: string
     mataPelajaranUtama?: string
+    jenisKelamin?: string
+    tanggalLahir?: string
+    jabatan?: string
+    isTendik?: boolean
   }
 }
 
@@ -136,7 +152,7 @@ interface GradeEditorItem {
 
 export default function AdminDashboardPage() {
   const router = useRouter()
-  const [activeTab, setActiveTab] = useState<'overview' | 'website-content' | 'users' | 'user-dashboard' | 'master' | 'logs'>('overview')
+  const [activeTab, setActiveTab] = useState<'overview' | 'website-content' | 'users' | 'user-dashboard' | 'master' | 'logs' | 'laporan-usia'>('overview')
   const [loading, setLoading] = useState(true)
 
   // Data states
@@ -156,6 +172,16 @@ export default function AdminDashboardPage() {
   const [userSearch, setUserSearch] = useState('')
   const [roleFilter, setRoleFilter] = useState<'ALL' | 'ADMIN' | 'GURU' | 'SISWA'>('ALL')
   const [visiblePasswords, setVisiblePasswords] = useState<Record<string, boolean>>({})
+
+  // Fitur Filter Alfabet Nama & Dua Attribut (Logika AND)
+  const [userAlphabetFilter, setUserAlphabetFilter] = useState<AlphabetFilterMode>('ALL')
+  const [userDualFilter, setUserDualFilter] = useState<DualAttributeFilter>({
+    enabled: false,
+    attr1: 'role',
+    val1: 'SISWA',
+    attr2: 'gender',
+    val2: 'L',
+  })
 
   // Modals
   const [showAddUserModal, setShowAddUserModal] = useState(false)
@@ -659,13 +685,31 @@ export default function AdminDashboardPage() {
   }
 
   const filteredUsers = users.filter((u) => {
+    const fullName = u.siswaProfile?.namaLengkap || u.guruProfile?.namaLengkap || u.username
     const matchSearch =
       u.username.toLowerCase().includes(userSearch.toLowerCase()) ||
       u.email.toLowerCase().includes(userSearch.toLowerCase()) ||
-      (u.siswaProfile?.namaLengkap || '').toLowerCase().includes(userSearch.toLowerCase()) ||
-      (u.guruProfile?.namaLengkap || '').toLowerCase().includes(userSearch.toLowerCase())
+      fullName.toLowerCase().includes(userSearch.toLowerCase())
     const matchRole = roleFilter === 'ALL' || u.role === roleFilter
-    return matchSearch && matchRole
+
+    // 1. Filter Nama [A-L], [M-Z], dan [Bukan F-K]
+    const matchAlphabet = matchesAlphabetFilter(fullName, userAlphabetFilter)
+
+    // 2. Filter Dua Atribut (Kedua Atribut Harus Terpenuhi - Logika AND)
+    const matchDual = userDualFilter.enabled
+      ? matchesTwoAttributes(
+          {
+            ...u,
+            namaLengkap: fullName,
+            jenisKelamin: u.siswaProfile?.jenisKelamin || u.guruProfile?.jenisKelamin || 'L',
+            namaKelas: u.siswaProfile?.kelas?.namaKelas || '',
+            tanggalLahir: u.siswaProfile?.tanggalLahir || u.guruProfile?.tanggalLahir,
+          },
+          userDualFilter
+        )
+      : true
+
+    return matchSearch && matchRole && matchAlphabet && matchDual
   })
 
   return (
@@ -755,6 +799,24 @@ export default function AdminDashboardPage() {
               </div>
               <span className="px-1.5 py-0.5 bg-blue-100 text-blue-800 text-[10px] font-bold rounded">
                 CMS
+              </span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('laporan-usia')}
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all ${
+                activeTab === 'laporan-usia'
+                  ? 'bg-blue-600 text-white shadow-xs font-bold'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              }`}
+            >
+              <div className="flex items-center gap-3">
+                <ClipboardList className="w-4 h-4 text-emerald-600" /> Laporan Usia 10-20
+              </div>
+              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                activeTab === 'laporan-usia' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'
+              }`}>
+                Resmi
               </span>
             </button>
 
@@ -926,40 +988,231 @@ export default function AdminDashboardPage() {
         {/* TAB 2: MANAJEMEN AKUN & PENGGUNA */}
         {activeTab === 'users' && (
           <div className="space-y-6">
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div className="flex flex-wrap items-center gap-3">
-                <div className="relative">
-                  <Search className="w-4 h-4 absolute left-3.5 top-3 text-slate-400" />
-                  <input
-                    type="text"
-                    placeholder="Cari user, email, nama..."
-                    value={userSearch}
-                    onChange={(e) => setUserSearch(e.target.value)}
-                    className="pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 w-60"
-                  />
+            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="relative">
+                    <Search className="w-4 h-4 absolute left-3.5 top-3 text-slate-400" />
+                    <input
+                      type="text"
+                      placeholder="Cari user, email, nama..."
+                      value={userSearch}
+                      onChange={(e) => setUserSearch(e.target.value)}
+                      className="pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 w-60 font-medium"
+                    />
+                  </div>
+
+                  <div className="flex bg-slate-100 p-1 rounded-xl text-xs font-bold">
+                    {(['ALL', 'ADMIN', 'GURU', 'SISWA'] as const).map((r) => (
+                      <button
+                        key={r}
+                        onClick={() => setRoleFilter(r)}
+                        className={`px-3 py-1 rounded-lg font-semibold transition-all ${
+                          roleFilter === r ? 'bg-white text-blue-600 shadow-xs' : 'text-slate-500 hover:text-slate-800'
+                        }`}
+                      >
+                        {r}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
-                <div className="flex bg-slate-100 p-1 rounded-xl text-xs">
-                  {(['ALL', 'ADMIN', 'GURU', 'SISWA'] as const).map((r) => (
-                    <button
-                      key={r}
-                      onClick={() => setRoleFilter(r)}
-                      className={`px-3 py-1 rounded-lg font-semibold transition-all ${
-                        roleFilter === r ? 'bg-white text-blue-600 shadow-xs' : 'text-slate-500 hover:text-slate-800'
-                      }`}
-                    >
-                      {r}
-                    </button>
-                  ))}
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setActiveTab('laporan-usia')}
+                    className="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold rounded-xl text-xs flex items-center gap-1.5 transition-all shadow-2xs"
+                  >
+                    <ClipboardList className="w-4 h-4 text-emerald-600" />
+                    <span>Laporan Usia 10-20</span>
+                  </button>
+
+                  <button
+                    onClick={() => setShowAddUserModal(true)}
+                    className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-xs text-xs flex items-center gap-2 transition-all"
+                  >
+                    <UserPlus className="w-4 h-4" /> + Terbitkan Akun Baru
+                  </button>
                 </div>
               </div>
 
-              <button
-                onClick={() => setShowAddUserModal(true)}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-xs text-xs flex items-center gap-2 transition-all"
-              >
-                <UserPlus className="w-4 h-4" /> + Terbitkan Akun Baru
-              </button>
+              {/* FITUR 1 & 2: FILTER ALFABET NAMA [A-L], [M-Z], dan [BUKAN F-K] */}
+              <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-extrabold text-slate-700 flex items-center gap-1 mr-1">
+                    <Filter className="w-3.5 h-3.5 text-blue-600" /> Filter Alfabet Nama:
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() => setUserAlphabetFilter('ALL')}
+                    className={`px-3 py-1 rounded-lg text-xs font-bold border transition ${
+                      userAlphabetFilter === 'ALL'
+                        ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    Semua
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setUserAlphabetFilter('A-L')}
+                    className={`px-3 py-1 rounded-lg text-xs font-bold border transition flex items-center gap-1 ${
+                      userAlphabetFilter === 'A-L'
+                        ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                        : 'bg-white text-slate-800 border-slate-300 hover:border-blue-500 hover:text-blue-600'
+                    }`}
+                  >
+                    Nama [A - L]
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setUserAlphabetFilter('M-Z')}
+                    className={`px-3 py-1 rounded-lg text-xs font-bold border transition flex items-center gap-1 ${
+                      userAlphabetFilter === 'M-Z'
+                        ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                        : 'bg-white text-slate-800 border-slate-300 hover:border-blue-500 hover:text-blue-600'
+                    }`}
+                  >
+                    Nama [M - Z]
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setUserAlphabetFilter('NOT_F-K')}
+                    className={`px-3 py-1 rounded-lg text-xs font-bold border transition flex items-center gap-1 ${
+                      userAlphabetFilter === 'NOT_F-K'
+                        ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
+                        : 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100'
+                    }`}
+                    title="Menampilkan nama yang huruf depannya BUKAN F sampai K (yaitu A-E dan L-Z)"
+                  >
+                    Nama [Bukan F - K]
+                  </button>
+                </div>
+
+                <div className="text-xs text-slate-500 font-semibold">
+                  Menampilkan <span className="font-bold text-blue-700">{filteredUsers.length}</span> dari {users.length} akun
+                </div>
+              </div>
+
+              {/* FITUR 3: FILTER DUA ATTRIBUT (KEDUA ATTRIBUT HARUS TERPENUHI - LOGIKA AND) */}
+              <div className="pt-3 border-t border-slate-100">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
+                  <div className="flex items-center gap-2">
+                    <label className="relative inline-flex items-center cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={userDualFilter.enabled}
+                        onChange={(e) =>
+                          setUserDualFilter((prev) => ({
+                            ...prev,
+                            enabled: e.target.checked,
+                          }))
+                        }
+                        className="sr-only peer"
+                      />
+                      <div className="w-8 h-4 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[1px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-blue-600"></div>
+                    </label>
+                    <span className="text-xs font-extrabold text-slate-800 flex items-center gap-1">
+                      <Sliders className="w-3.5 h-3.5 text-blue-600" />
+                      Filter Dua Attribut (Kedua Attribut Harus Terpenuhi)
+                    </span>
+                  </div>
+
+                  {userDualFilter.enabled && (
+                    <span className="text-[11px] font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200">
+                      Aktif: [Atribut 1 = {userDualFilter.val1}] DAN [Atribut 2 = {userDualFilter.val2 === 'L' ? 'Laki-laki' : userDualFilter.val2 === 'P' ? 'Perempuan' : userDualFilter.val2}] (Logika AND)
+                    </span>
+                  )}
+                </div>
+
+                {userDualFilter.enabled && (
+                  <div className="p-3 bg-blue-50/50 rounded-xl border border-blue-100 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div>
+                      <span className="font-bold text-slate-600 block mb-1">Atribut 1 (Role / Jurusan):</span>
+                      <div className="grid grid-cols-2 gap-2">
+                        <select
+                          value={userDualFilter.attr1}
+                          onChange={(e) =>
+                            setUserDualFilter((prev) => ({
+                              ...prev,
+                              attr1: e.target.value,
+                              val1: e.target.value === 'role' ? 'SISWA' : 'MIPA',
+                            }))
+                          }
+                          className="p-1.5 bg-white border border-slate-300 rounded-lg font-semibold"
+                        >
+                          <option value="role">Role Pengguna</option>
+                          <option value="jurusan">Jurusan Kelas</option>
+                        </select>
+                        <select
+                          value={userDualFilter.val1}
+                          onChange={(e) =>
+                            setUserDualFilter((prev) => ({ ...prev, val1: e.target.value }))
+                          }
+                          className="p-1.5 bg-white border border-slate-300 rounded-lg font-bold text-blue-700"
+                        >
+                          {userDualFilter.attr1 === 'role' && (
+                            <>
+                              <option value="SISWA">SISWA</option>
+                              <option value="GURU">GURU / TENDIK</option>
+                              <option value="ADMIN">ADMIN</option>
+                            </>
+                          )}
+                          {userDualFilter.attr1 === 'jurusan' && (
+                            <>
+                              <option value="MIPA">MIPA</option>
+                              <option value="IPS">IPS</option>
+                            </>
+                          )}
+                        </select>
+                      </div>
+                    </div>
+
+                    <div>
+                      <span className="font-bold text-slate-600 block mb-1">Atribut 2 (Jenis Kelamin / Usia):</span>
+                      <div className="grid grid-cols-2 gap-2">
+                        <select
+                          value={userDualFilter.attr2}
+                          onChange={(e) =>
+                            setUserDualFilter((prev) => ({
+                              ...prev,
+                              attr2: e.target.value,
+                              val2: e.target.value === 'gender' ? 'L' : '10-20',
+                            }))
+                          }
+                          className="p-1.5 bg-white border border-slate-300 rounded-lg font-semibold"
+                        >
+                          <option value="gender">Jenis Kelamin</option>
+                          <option value="ageRange">Kelompok Usia</option>
+                        </select>
+                        <select
+                          value={userDualFilter.val2}
+                          onChange={(e) =>
+                            setUserDualFilter((prev) => ({ ...prev, val2: e.target.value }))
+                          }
+                          className="p-1.5 bg-white border border-slate-300 rounded-lg font-bold text-blue-700"
+                        >
+                          {userDualFilter.attr2 === 'gender' && (
+                            <>
+                              <option value="L">Laki-laki (L)</option>
+                              <option value="P">Perempuan (P)</option>
+                            </>
+                          )}
+                          {userDualFilter.attr2 === 'ageRange' && (
+                            <>
+                              <option value="10-20">Usia 10 - 20 Tahun</option>
+                              <option value=">20">Usia &gt; 20 Tahun</option>
+                            </>
+                          )}
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
 
             <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
@@ -1545,6 +1798,11 @@ export default function AdminDashboardPage() {
               </table>
             </div>
           </div>
+        )}
+
+        {/* TAB 7: LAPORAN PESERTA DIDIK & TENDIK (USIA 10-20 TAHUN) */}
+        {activeTab === 'laporan-usia' && (
+          <LaporanUsiaTable />
         )}
       </main>
 

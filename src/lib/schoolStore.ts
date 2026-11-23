@@ -40,6 +40,11 @@ export interface GuruProfile {
   nip: string
   namaLengkap: string
   mataPelajaranUtama: string
+  jenisKelamin?: 'L' | 'P'
+  tanggalLahir?: string
+  tempatLahir?: string
+  jabatan?: string
+  isTendik?: boolean
   noHp?: string
   avatarUrl?: string
   bio?: string
@@ -287,6 +292,10 @@ const DEFAULT_DATABASE: SchoolDatabase = {
         nip: '198501012010011001',
         namaLengkap: 'Budi Santoso, S.Pd.',
         mataPelajaranUtama: 'Matematika Wajib',
+        jenisKelamin: 'L',
+        tempatLahir: 'Jakarta',
+        tanggalLahir: '1985-01-01',
+        jabatan: 'Guru Matematika & Wali Kelas X MIPA 1',
         noHp: '081234567890',
       },
     },
@@ -304,7 +313,80 @@ const DEFAULT_DATABASE: SchoolDatabase = {
         nip: '198705122011012002',
         namaLengkap: 'Ratna Dewi, S.Pd., M.Hum.',
         mataPelajaranUtama: 'Bahasa Indonesia',
+        jenisKelamin: 'P',
+        tempatLahir: 'Bandung',
+        tanggalLahir: '1987-05-12',
+        jabatan: 'Guru Bahasa Indonesia & Wali Kelas X MIPA 2',
         noHp: '081234567891',
+      },
+    },
+    {
+      id: 'usr-tendik-01',
+      username: 'tendik1',
+      email: 'fajar.nugraha@sekolah.sch.id',
+      password: 'guru123',
+      role: 'GURU',
+      createdAt: '2026-01-01T08:00:00.000Z',
+      updatedAt: '2026-01-01T08:00:00.000Z',
+      guruProfile: {
+        id: 'guru-profile-tendik-01',
+        userId: 'usr-tendik-01',
+        nip: '190603122025011001',
+        namaLengkap: 'Fajar Nugraha, A.Md.',
+        mataPelajaranUtama: 'Tenaga Kependidikan (Operator Dapodik & IT)',
+        jenisKelamin: 'L',
+        tempatLahir: 'Jakarta',
+        tanggalLahir: '2006-03-12',
+        jabatan: 'Operator IT & Dapodik Sekolah',
+        isTendik: true,
+        noHp: '081234567812',
+        bio: 'Tenaga Kependidikan Muda (Usia 20 Tahun) bidang Operator Dapodik & IT',
+      },
+    },
+    {
+      id: 'usr-tendik-02',
+      username: 'tendik2',
+      email: 'lisa.amalia@sekolah.sch.id',
+      password: 'guru123',
+      role: 'GURU',
+      createdAt: '2026-01-01T08:00:00.000Z',
+      updatedAt: '2026-01-01T08:00:00.000Z',
+      guruProfile: {
+        id: 'guru-profile-tendik-02',
+        userId: 'usr-tendik-02',
+        nip: '190709182025022002',
+        namaLengkap: 'Lisa Amalia, S.Tr.Kom.',
+        mataPelajaranUtama: 'Tenaga Kependidikan (Laboran & Perpustakaan)',
+        jenisKelamin: 'P',
+        tempatLahir: 'Bogor',
+        tanggalLahir: '2007-09-18',
+        jabatan: 'Laboran & Asisten Perpustakaan',
+        isTendik: true,
+        noHp: '081234567813',
+        bio: 'Tenaga Kependidikan Muda (Usia 19 Tahun) bidang Laboratorium Komputer & Perpustakaan Digital',
+      },
+    },
+    {
+      id: 'usr-tendik-03',
+      username: 'tendik3',
+      email: 'rizky.pratama@sekolah.sch.id',
+      password: 'guru123',
+      role: 'GURU',
+      createdAt: '2026-01-01T08:00:00.000Z',
+      updatedAt: '2026-01-01T08:00:00.000Z',
+      guruProfile: {
+        id: 'guru-profile-tendik-03',
+        userId: 'usr-tendik-03',
+        nip: '190611052025011003',
+        namaLengkap: 'Muhammad Rizky Pratama',
+        mataPelajaranUtama: 'Tenaga Kependidikan (Administrasi Tata Usaha)',
+        jenisKelamin: 'L',
+        tempatLahir: 'Jakarta',
+        tanggalLahir: '2006-11-05',
+        jabatan: 'Staf Administrasi & Tata Usaha',
+        isTendik: true,
+        noHp: '081234567814',
+        bio: 'Tenaga Kependidikan Muda (Usia 20 Tahun) bidang Layanan Persuratan & Administrasi Kesiswaan',
       },
     },
     {
@@ -946,13 +1028,13 @@ function ensureComprehensiveCurriculum(db: SchoolDatabase): boolean {
   let modified = false
 
   // 1. Ensure Teachers for all subjects exist
-  const extraTeachers = [
+  const extraTeachers: UserAccount[] = [
     {
       id: 'usr-guru-04',
       username: 'guru4',
       email: 'siti.rahmawati@sekolah.sch.id',
       password: 'guru123',
-      role: 'GURU' as const,
+      role: 'GURU',
       createdAt: '2026-01-01T08:00:00.000Z',
       updatedAt: '2026-01-01T08:00:00.000Z',
       guruProfile: {
@@ -963,6 +1045,10 @@ function ensureComprehensiveCurriculum(db: SchoolDatabase): boolean {
         mataPelajaranUtama: 'Sosiologi',
         noHp: '081234567894',
         bio: 'Guru Pengampu Sosiologi & Pembina Ekstrakurikuler Debat Sosial',
+        jenisKelamin: 'P',
+        tempatLahir: 'Semarang',
+        tanggalLahir: '1988-04-15',
+        jabatan: 'Guru Sosiologi',
       },
     },
     {
@@ -970,7 +1056,7 @@ function ensureComprehensiveCurriculum(db: SchoolDatabase): boolean {
       username: 'guru5',
       email: 'bambang.sutrisno@sekolah.sch.id',
       password: 'guru123',
-      role: 'GURU' as const,
+      role: 'GURU',
       createdAt: '2026-01-01T08:00:00.000Z',
       updatedAt: '2026-01-01T08:00:00.000Z',
       guruProfile: {
@@ -981,6 +1067,10 @@ function ensureComprehensiveCurriculum(db: SchoolDatabase): boolean {
         mataPelajaranUtama: 'Geografi',
         noHp: '081234567895',
         bio: 'Guru Pengampu Geografi & Pembina Pecinta Alam',
+        jenisKelamin: 'L',
+        tempatLahir: 'Yogyakarta',
+        tanggalLahir: '1984-02-10',
+        jabatan: 'Guru Geografi',
       },
     },
     {
@@ -988,7 +1078,7 @@ function ensureComprehensiveCurriculum(db: SchoolDatabase): boolean {
       username: 'guru6',
       email: 'sri.wahyuni@sekolah.sch.id',
       password: 'guru123',
-      role: 'GURU' as const,
+      role: 'GURU',
       createdAt: '2026-01-01T08:00:00.000Z',
       updatedAt: '2026-01-01T08:00:00.000Z',
       guruProfile: {
@@ -999,6 +1089,10 @@ function ensureComprehensiveCurriculum(db: SchoolDatabase): boolean {
         mataPelajaranUtama: 'Ekonomi',
         noHp: '081234567896',
         bio: 'Guru Pengampu Ekonomi & Pembina Koperasi Siswa',
+        jenisKelamin: 'P',
+        tempatLahir: 'Surabaya',
+        tanggalLahir: '1981-08-22',
+        jabatan: 'Guru Ekonomi',
       },
     },
     {
@@ -1006,7 +1100,7 @@ function ensureComprehensiveCurriculum(db: SchoolDatabase): boolean {
       username: 'guru7',
       email: 'anwar.sanusi@sekolah.sch.id',
       password: 'guru123',
-      role: 'GURU' as const,
+      role: 'GURU',
       createdAt: '2026-01-01T08:00:00.000Z',
       updatedAt: '2026-01-01T08:00:00.000Z',
       guruProfile: {
@@ -1017,6 +1111,10 @@ function ensureComprehensiveCurriculum(db: SchoolDatabase): boolean {
         mataPelajaranUtama: 'Sejarah Indonesia',
         noHp: '081234567897',
         bio: 'Guru Pengampu Sejarah Indonesia & Sejarah Kebangsaan',
+        jenisKelamin: 'L',
+        tempatLahir: 'Cirebon',
+        tanggalLahir: '1979-06-15',
+        jabatan: 'Guru Sejarah Indonesia',
       },
     },
     {
@@ -1024,7 +1122,7 @@ function ensureComprehensiveCurriculum(db: SchoolDatabase): boolean {
       username: 'guru8',
       email: 'ahmad.hidayat@sekolah.sch.id',
       password: 'guru123',
-      role: 'GURU' as const,
+      role: 'GURU',
       createdAt: '2026-01-01T08:00:00.000Z',
       updatedAt: '2026-01-01T08:00:00.000Z',
       guruProfile: {
@@ -1035,6 +1133,10 @@ function ensureComprehensiveCurriculum(db: SchoolDatabase): boolean {
         mataPelajaranUtama: 'Pendidikan Agama & Budi Pekerti',
         noHp: '081234567898',
         bio: 'Guru Pengampu Pendidikan Agama & Rohani Islam',
+        jenisKelamin: 'L',
+        tempatLahir: 'Solo',
+        tanggalLahir: '1986-03-20',
+        jabatan: 'Guru PABP',
       },
     },
     {
@@ -1042,7 +1144,7 @@ function ensureComprehensiveCurriculum(db: SchoolDatabase): boolean {
       username: 'guru9',
       email: 'agus.pratama@sekolah.sch.id',
       password: 'guru123',
-      role: 'GURU' as const,
+      role: 'GURU',
       createdAt: '2026-01-01T08:00:00.000Z',
       updatedAt: '2026-01-01T08:00:00.000Z',
       guruProfile: {
@@ -1053,6 +1155,10 @@ function ensureComprehensiveCurriculum(db: SchoolDatabase): boolean {
         mataPelajaranUtama: 'PJOK',
         noHp: '081234567899',
         bio: 'Guru Pengampu PJOK & Pelatih Tim Bola Basket Sekolah',
+        jenisKelamin: 'L',
+        tempatLahir: 'Malang',
+        tanggalLahir: '1990-09-12',
+        jabatan: 'Guru PJOK',
       },
     },
     {
@@ -1060,7 +1166,7 @@ function ensureComprehensiveCurriculum(db: SchoolDatabase): boolean {
       username: 'guru10',
       email: 'diana.lestari@sekolah.sch.id',
       password: 'guru123',
-      role: 'GURU' as const,
+      role: 'GURU',
       createdAt: '2026-01-01T08:00:00.000Z',
       updatedAt: '2026-01-01T08:00:00.000Z',
       guruProfile: {
@@ -1071,6 +1177,10 @@ function ensureComprehensiveCurriculum(db: SchoolDatabase): boolean {
         mataPelajaranUtama: 'Bahasa Inggris',
         noHp: '081234567810',
         bio: 'Guru Pengampu Bahasa Inggris & English Debate Society',
+        jenisKelamin: 'P',
+        tempatLahir: 'Medan',
+        tanggalLahir: '1989-11-04',
+        jabatan: 'Guru Bahasa Inggris',
       },
     },
     {
@@ -1078,7 +1188,7 @@ function ensureComprehensiveCurriculum(db: SchoolDatabase): boolean {
       username: 'guru11',
       email: 'eko.prasetyo@sekolah.sch.id',
       password: 'guru123',
-      role: 'GURU' as const,
+      role: 'GURU',
       createdAt: '2026-01-01T08:00:00.000Z',
       updatedAt: '2026-01-01T08:00:00.000Z',
       guruProfile: {
@@ -1089,14 +1199,109 @@ function ensureComprehensiveCurriculum(db: SchoolDatabase): boolean {
         mataPelajaranUtama: 'Informatika',
         noHp: '081234567811',
         bio: 'Guru Pengampu Informatika & Coding Club',
+        jenisKelamin: 'L',
+        tempatLahir: 'Bandung',
+        tanggalLahir: '1992-05-18',
+        jabatan: 'Guru Informatika',
+      },
+    },
+    {
+      id: 'usr-tendik-01',
+      username: 'tendik1',
+      email: 'fajar.nugraha@sekolah.sch.id',
+      password: 'guru123',
+      role: 'GURU',
+      createdAt: '2026-01-01T08:00:00.000Z',
+      updatedAt: '2026-01-01T08:00:00.000Z',
+      guruProfile: {
+        id: 'guru-profile-tendik-01',
+        userId: 'usr-tendik-01',
+        nip: '190603122025011001',
+        namaLengkap: 'Fajar Nugraha, A.Md.',
+        mataPelajaranUtama: 'Tenaga Kependidikan (Operator Dapodik & IT)',
+        jenisKelamin: 'L',
+        tempatLahir: 'Jakarta',
+        tanggalLahir: '2006-03-12',
+        jabatan: 'Operator IT & Dapodik Sekolah',
+        isTendik: true,
+        noHp: '081234567812',
+        bio: 'Tenaga Kependidikan Muda (Usia 20 Tahun) bidang Operator Dapodik & IT',
+      },
+    },
+    {
+      id: 'usr-tendik-02',
+      username: 'tendik2',
+      email: 'lisa.amalia@sekolah.sch.id',
+      password: 'guru123',
+      role: 'GURU',
+      createdAt: '2026-01-01T08:00:00.000Z',
+      updatedAt: '2026-01-01T08:00:00.000Z',
+      guruProfile: {
+        id: 'guru-profile-tendik-02',
+        userId: 'usr-tendik-02',
+        nip: '190709182025022002',
+        namaLengkap: 'Lisa Amalia, S.Tr.Kom.',
+        mataPelajaranUtama: 'Tenaga Kependidikan (Laboran & Perpustakaan)',
+        jenisKelamin: 'P',
+        tempatLahir: 'Bogor',
+        tanggalLahir: '2007-09-18',
+        jabatan: 'Laboran & Asisten Perpustakaan',
+        isTendik: true,
+        noHp: '081234567813',
+        bio: 'Tenaga Kependidikan Muda (Usia 19 Tahun) bidang Laboratorium Komputer & Perpustakaan Digital',
+      },
+    },
+    {
+      id: 'usr-tendik-03',
+      username: 'tendik3',
+      email: 'rizky.pratama@sekolah.sch.id',
+      password: 'guru123',
+      role: 'GURU',
+      createdAt: '2026-01-01T08:00:00.000Z',
+      updatedAt: '2026-01-01T08:00:00.000Z',
+      guruProfile: {
+        id: 'guru-profile-tendik-03',
+        userId: 'usr-tendik-03',
+        nip: '190611052025011003',
+        namaLengkap: 'Muhammad Rizky Pratama',
+        mataPelajaranUtama: 'Tenaga Kependidikan (Administrasi Tata Usaha)',
+        jenisKelamin: 'L',
+        tempatLahir: 'Jakarta',
+        tanggalLahir: '2006-11-05',
+        jabatan: 'Staf Administrasi & Tata Usaha',
+        isTendik: true,
+        noHp: '081234567814',
+        bio: 'Tenaga Kependidikan Muda (Usia 20 Tahun) bidang Layanan Persuratan & Administrasi Kesiswaan',
       },
     },
   ]
 
   extraTeachers.forEach((t) => {
-    if (!db.users.some((u) => u.id === t.id || u.username === t.username)) {
+    const existingIndex = db.users.findIndex((u) => u.id === t.id || u.username === t.username)
+    if (existingIndex < 0) {
       db.users.push(t)
       modified = true
+    } else if (t.guruProfile && (!db.users[existingIndex].guruProfile?.tanggalLahir || !db.users[existingIndex].guruProfile?.jenisKelamin)) {
+      db.users[existingIndex].guruProfile = {
+        ...db.users[existingIndex].guruProfile,
+        ...t.guruProfile,
+      } as GuruProfile
+      modified = true
+    }
+  })
+
+  // Ensure all existing teachers have birthdates and genders if missing
+  db.users.forEach((u) => {
+    if (u.role === 'GURU' && u.guruProfile && !u.guruProfile.tanggalLahir) {
+      modified = true
+      const isFemale = u.guruProfile.namaLengkap.toLowerCase().includes('siti') ||
+        u.guruProfile.namaLengkap.toLowerCase().includes('ratna') ||
+        u.guruProfile.namaLengkap.toLowerCase().includes('sri') ||
+        u.guruProfile.namaLengkap.toLowerCase().includes('diana') ||
+        u.guruProfile.namaLengkap.toLowerCase().includes('lisa')
+      u.guruProfile.jenisKelamin = isFemale ? 'P' : 'L'
+      u.guruProfile.tempatLahir = isFemale ? 'Bandung' : 'Jakarta'
+      u.guruProfile.tanggalLahir = '1986-06-15'
     }
   })
 

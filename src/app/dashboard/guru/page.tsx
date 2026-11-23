@@ -43,9 +43,17 @@ import {
   Save,
   Unlock,
   Printer,
+  Filter,
 } from 'lucide-react'
 import ThemeToggle from '@/components/ThemeToggle'
 import DualImageInput from '@/components/common/DualImageInput'
+import {
+  AlphabetFilterMode,
+  DualAttributeFilter,
+  matchesAlphabetFilter,
+  matchesTwoAttributes,
+} from '@/lib/filterAndReportUtils'
+import LaporanUsiaTable from '@/components/laporan/LaporanUsiaTable'
 
 // --- Interfaces ---
 interface JadwalItem {
@@ -271,6 +279,17 @@ export default function GuruDashboardPage() {
     status: 'DRAFT' as 'DRAFT' | 'PUBLISHED',
   })
   const [savingRaport, setSavingRaport] = useState(false)
+
+  // Fitur Filter Alfabet Nama & Dua Attribut (Logika AND) di Direktori Siswa
+  const [guruAlphabetFilter, setGuruAlphabetFilter] = useState<AlphabetFilterMode>('ALL')
+  const [guruDualFilter, setGuruDualFilter] = useState<DualAttributeFilter>({
+    enabled: false,
+    attr1: 'jurusan',
+    val1: 'MIPA',
+    attr2: 'gender',
+    val2: 'L',
+  })
+  const [showLaporanModal, setShowLaporanModal] = useState(false)
 
   // Global loading
   const [loading, setLoading] = useState(true)
@@ -1701,9 +1720,27 @@ export default function GuruDashboardPage() {
         s.namaLengkap.toLowerCase().includes(query) ||
         (s.nisn && s.nisn.toLowerCase().includes(query)) ||
         (s.nis && s.nis.toLowerCase().includes(query))
-      return matchesClass && matchesSearch
+
+      // 1. Filter Alfabet Nama: [A-L], [M-Z], dan [Bukan F-K]
+      const matchesAlphabet = matchesAlphabetFilter(s.namaLengkap, guruAlphabetFilter)
+
+      // 2. Filter Dua Attribut (Kedua Attribut Harus Terpenuhi - Logika AND)
+      const kObj = kelasList.find((k) => k.id === s.kelasId)
+      const matchesDual = guruDualFilter.enabled
+        ? matchesTwoAttributes(
+            {
+              ...s,
+              namaKelas: kObj?.namaKelas || '',
+              tingkat: kObj?.tingkat || '',
+              role: 'SISWA',
+            },
+            guruDualFilter
+          )
+        : true
+
+      return matchesClass && matchesSearch && matchesAlphabet && matchesDual
     })
-  }, [allSiswa, siswaKelasFilter, siswaSearch])
+  }, [allSiswa, siswaKelasFilter, siswaSearch, guruAlphabetFilter, guruDualFilter, kelasList])
 
   // Filtered Teachers in Guru Directory Tab
   const filteredGuruDirectory = useMemo(() => {
@@ -2360,6 +2397,15 @@ export default function GuruDashboardPage() {
                         </div>
 
                         <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setShowLaporanModal(true)}
+                            className="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold rounded-xl text-xs flex items-center gap-1.5 transition-all shadow-2xs"
+                          >
+                            <FileText className="w-4 h-4 text-emerald-600" />
+                            <span>Laporan Usia 10-20</span>
+                          </button>
+
                           <span className="text-xs font-semibold text-slate-500 shrink-0">Filter Kelas:</span>
                           <select
                             value={siswaKelasFilter}
@@ -2374,6 +2420,174 @@ export default function GuruDashboardPage() {
                             ))}
                           </select>
                         </div>
+                      </div>
+
+                      {/* FITUR 1 & 2: FILTER ALFABET NAMA [A-L], [M-Z], dan [BUKAN F-K] */}
+                      <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-xs font-extrabold text-slate-700 flex items-center gap-1 mr-1">
+                            <Filter className="w-3.5 h-3.5 text-blue-600" /> Filter Alfabet:
+                          </span>
+
+                          <button
+                            type="button"
+                            onClick={() => setGuruAlphabetFilter('ALL')}
+                            className={`px-3 py-1 rounded-lg text-xs font-bold border transition ${
+                              guruAlphabetFilter === 'ALL'
+                                ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                            }`}
+                          >
+                            Semua Nama
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setGuruAlphabetFilter('A-L')}
+                            className={`px-3 py-1 rounded-lg text-xs font-bold border transition flex items-center gap-1 ${
+                              guruAlphabetFilter === 'A-L'
+                                ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                                : 'bg-white text-slate-800 border-slate-200 hover:border-blue-500'
+                            }`}
+                          >
+                            Nama [A - L]
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setGuruAlphabetFilter('M-Z')}
+                            className={`px-3 py-1 rounded-lg text-xs font-bold border transition flex items-center gap-1 ${
+                              guruAlphabetFilter === 'M-Z'
+                                ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                                : 'bg-white text-slate-800 border-slate-200 hover:border-blue-500'
+                            }`}
+                          >
+                            Nama [M - Z]
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setGuruAlphabetFilter('NOT_F-K')}
+                            className={`px-3 py-1 rounded-lg text-xs font-bold border transition flex items-center gap-1 ${
+                              guruAlphabetFilter === 'NOT_F-K'
+                                ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
+                                : 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100'
+                            }`}
+                            title="Menampilkan nama yang huruf depannya BUKAN F sampai K (yaitu A-E dan L-Z)"
+                          >
+                            Nama [Bukan F - K]
+                          </button>
+                        </div>
+
+                        <div className="text-xs text-slate-500 font-semibold">
+                          Menampilkan <span className="font-bold text-blue-700">{filteredStudentsDirectory.length}</span> dari {allSiswa.length} siswa
+                        </div>
+                      </div>
+
+                      {/* FITUR 3: FILTER DUA ATTRIBUT (KEDUA ATTRIBUT HARUS TERPENUHI - LOGIKA AND) */}
+                      <div className="pt-3 border-t border-slate-100">
+                        <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
+                          <div className="flex items-center gap-2">
+                            <label className="relative inline-flex items-center cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={guruDualFilter.enabled}
+                                onChange={(e) =>
+                                  setGuruDualFilter((prev) => ({
+                                    ...prev,
+                                    enabled: e.target.checked,
+                                  }))
+                                }
+                                className="sr-only peer"
+                              />
+                              <div className="w-8 h-4 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[1px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-blue-600"></div>
+                            </label>
+                            <span className="text-xs font-extrabold text-slate-800 flex items-center gap-1">
+                              <Sliders className="w-3.5 h-3.5 text-blue-600" />
+                              Filter Dua Attribut (Kedua Attribut Harus Terpenuhi)
+                            </span>
+                          </div>
+
+                          {guruDualFilter.enabled && (
+                            <span className="text-[11px] font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200">
+                              Aktif: [Atribut 1 = {guruDualFilter.val1}] DAN [Atribut 2 = {guruDualFilter.val2 === 'L' ? 'Laki-laki' : 'Perempuan'}] (Logika AND)
+                            </span>
+                          )}
+                        </div>
+
+                        {guruDualFilter.enabled && (
+                          <div className="p-3 bg-blue-50/50 rounded-xl border border-blue-100 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                            <div>
+                              <span className="font-bold text-slate-600 block mb-1">Atribut 1 (Jurusan / Tingkat):</span>
+                              <div className="grid grid-cols-2 gap-2">
+                                <select
+                                  value={guruDualFilter.attr1}
+                                  onChange={(e) =>
+                                    setGuruDualFilter((prev) => ({
+                                      ...prev,
+                                      attr1: e.target.value,
+                                      val1: e.target.value === 'jurusan' ? 'MIPA' : '10',
+                                    }))
+                                  }
+                                  className="p-1.5 bg-white border border-slate-300 rounded-lg font-semibold"
+                                >
+                                  <option value="jurusan">Jurusan Kelas</option>
+                                  <option value="tingkat">Tingkat Kelas</option>
+                                </select>
+                                <select
+                                  value={guruDualFilter.val1}
+                                  onChange={(e) =>
+                                    setGuruDualFilter((prev) => ({ ...prev, val1: e.target.value }))
+                                  }
+                                  className="p-1.5 bg-white border border-slate-300 rounded-lg font-bold text-blue-700"
+                                >
+                                  {guruDualFilter.attr1 === 'jurusan' && (
+                                    <>
+                                      <option value="MIPA">MIPA</option>
+                                      <option value="IPS">IPS</option>
+                                    </>
+                                  )}
+                                  {guruDualFilter.attr1 === 'tingkat' && (
+                                    <>
+                                      <option value="10">Kelas 10 (X)</option>
+                                      <option value="11">Kelas 11 (XI)</option>
+                                      <option value="12">Kelas 12 (XII)</option>
+                                    </>
+                                  )}
+                                </select>
+                              </div>
+                            </div>
+
+                            <div>
+                              <span className="font-bold text-slate-600 block mb-1">Atribut 2 (Jenis Kelamin):</span>
+                              <div className="grid grid-cols-2 gap-2">
+                                <select
+                                  value={guruDualFilter.attr2}
+                                  onChange={(e) =>
+                                    setGuruDualFilter((prev) => ({
+                                      ...prev,
+                                      attr2: e.target.value,
+                                      val2: 'L',
+                                    }))
+                                  }
+                                  className="p-1.5 bg-white border border-slate-300 rounded-lg font-semibold"
+                                >
+                                  <option value="gender">Jenis Kelamin</option>
+                                </select>
+                                <select
+                                  value={guruDualFilter.val2}
+                                  onChange={(e) =>
+                                    setGuruDualFilter((prev) => ({ ...prev, val2: e.target.value }))
+                                  }
+                                  className="p-1.5 bg-white border border-slate-300 rounded-lg font-bold text-blue-700"
+                                >
+                                  <option value="L">Laki-laki (L)</option>
+                                  <option value="P">Perempuan (P)</option>
+                                </select>
+                              </div>
+                            </div>
+                          </div>
+                        )}
                       </div>
 
                       {/* STUDENTS TABLE */}
@@ -4522,6 +4736,32 @@ export default function GuruDashboardPage() {
                 Ya, Hapus Data
               </button>
             </div>
+          </div>
+        </div>
+      )}
+      {/* MODAL LAPORAN PESERTA DIDIK & TENDIK USIA 10-20 */}
+      {showLaporanModal && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+          <div className="bg-white rounded-3xl max-w-6xl w-full p-6 shadow-2xl border border-slate-100 max-h-[92vh] overflow-y-auto space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center">
+                  <FileText className="w-4 h-4" />
+                </div>
+                <h3 className="font-extrabold text-slate-900 text-base">
+                  Laporan Resmi Peserta Didik & Tendik (Usia 10 - 20 Tahun)
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowLaporanModal(false)}
+                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-sm transition"
+              >
+                ✕
+              </button>
+            </div>
+
+            <LaporanUsiaTable />
           </div>
         </div>
       )}
