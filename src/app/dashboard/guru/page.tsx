@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react'
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   School,
@@ -368,6 +368,10 @@ export default function GuruDashboardPage() {
   const [selectedKelasNilai, setSelectedKelasNilai] = useState<string>('kelas-10-mipa1')
   const [selectedMapelNilai, setSelectedMapelNilai] = useState<string>('mapel-mtk')
   const [bobotNilai, setBobotNilai] = useState({ tugas: 25, uh: 25, uts: 25, uas: 25 })
+  const bobotNilaiRef = useRef(bobotNilai)
+  useEffect(() => {
+    bobotNilaiRef.current = bobotNilai
+  }, [bobotNilai])
   const [nilaiRows, setNilaiRows] = useState<NilaiRow[]>([])
   const [submittingNilai, setSubmittingNilai] = useState(false)
   const [showBobotModal, setShowBobotModal] = useState(false)
@@ -490,7 +494,7 @@ export default function GuruDashboardPage() {
     mapelId: string,
     customBobot?: { tugas: number; uh: number; uts: number; uas: number }
   ) => {
-    const bobot = customBobot || bobotNilai
+    const bobot = customBobot || bobotNilaiRef.current
     const sumW = bobot.tugas + bobot.uh + bobot.uts + bobot.uas || 100
 
     const rows: NilaiRow[] = students.map((s) => {
@@ -532,7 +536,7 @@ export default function GuruDashboardPage() {
       }
     })
     setNilaiRows(rows)
-  }, [bobotNilai])
+  }, [])
 
   // --- Initial Data Load ---
   const loadPortalData = useCallback(async () => {
