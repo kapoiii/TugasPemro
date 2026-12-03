@@ -32,11 +32,11 @@ export default function LoginPage() {
       }
 
       if (data.data.role === 'ADMIN') {
-        router.push('/dashboard/admin')
+        router.replace('/dashboard/admin')
       } else if (data.data.role === 'GURU') {
-        router.push('/dashboard/guru')
+        router.replace('/dashboard/guru')
       } else {
-        router.push('/dashboard/siswa')
+        router.replace('/dashboard/siswa')
       }
       router.refresh()
     } catch (err: unknown) {

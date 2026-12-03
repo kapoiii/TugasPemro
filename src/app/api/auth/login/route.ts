@@ -223,10 +223,14 @@ export async function POST(request: NextRequest) {
       },
     })
 
+    const isHttps =
+      request.nextUrl.protocol === 'https:' ||
+      request.headers.get('x-forwarded-proto') === 'https'
+
     // Set HTTP-Only Cookie (1 day validity)
     response.cookies.set('auth_token', token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: isHttps,
       sameSite: 'lax',
       maxAge: 60 * 60 * 24,
       path: '/',

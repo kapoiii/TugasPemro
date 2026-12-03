@@ -6,10 +6,22 @@
     "heroSubtitle": "SMA Nusantara Bangsa berkomitmen menghadirkan pendidikan berkualitas tinggi yang membangun karakter, kreativitas, dan kompetensi siswa untuk menghadapi masa depan.",
     "heroImage": "/images/gedung-sekolah.jpg",
     "stats": [
-      { "num": "1.240+", "label": "Siswa Aktif" },
-      { "num": "78", "label": "Guru & Staf" },
-      { "num": "156+", "label": "Prestasi Diraih" },
-      { "num": "25", "label": "Ekstrakurikuler" }
+      {
+        "num": "1.240+",
+        "label": "Siswa Aktif"
+      },
+      {
+        "num": "78",
+        "label": "Guru & Staf"
+      },
+      {
+        "num": "156+",
+        "label": "Prestasi Diraih"
+      },
+      {
+        "num": "25",
+        "label": "Ekstrakurikuler"
+      }
     ]
   },
   "fasilitas": [
@@ -17,13 +29,13 @@
       "id": "fas-1",
       "nama": "Laboratorium IPA",
       "desc": "3 lab lengkap: Fisika, Kimia, dan Biologi dengan peralatan berstandar internasional",
-      "img": "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=800"
+      "img": "https://i.pinimg.com/1200x/42/d5/92/42d59295b9048932816a5c5a6a32b14c.jpg"
     },
     {
       "id": "fas-2",
       "nama": "Laboratorium Komputer",
       "desc": "2 lab dengan 60 unit komputer berkecepatan tinggi dan akses internet dedicated",
-      "img": "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=800"
+      "img": "https://i.pinimg.com/1200x/6f/89/6b/6f896b8744ee80fac94e6f8a02b52404.jpg"
     },
     {
       "id": "fas-3",
@@ -35,7 +47,7 @@
       "id": "fas-4",
       "nama": "Aula Serbaguna",
       "desc": "Kapasitas 800 orang dengan panggung seni, sound system modern, dan pencahayaan studio",
-      "img": "https://images.unsplash.com/photo-1517457373958-b7bdd4587205?q=80&w=800"
+      "img": "https://i.pinimg.com/1200x/56/64/9c/56649cc5cab070979d0eb32ead6f5f2e.jpg"
     },
     {
       "id": "fas-5",
@@ -47,7 +59,7 @@
       "id": "fas-6",
       "nama": "Kantin Sehat",
       "desc": "Kantin higienis binaan BPOM dengan menu bergizi seimbang dan pembayaran non-tunai",
-      "img": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?q=80&w=800"
+      "img": "https://i.pinimg.com/1200x/79/8d/f5/798df5e0debf13e5fcc183b1590ebaa6.jpg"
     }
   ],
   "berita": [

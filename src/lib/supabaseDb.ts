@@ -52,6 +52,7 @@ export async function fetchAllUsersFromSupabase(): Promise<any[]> {
       {
         headers: getHeaders(),
         cache: 'no-store',
+        signal: AbortSignal.timeout(3500),
       }
     )
 
@@ -252,6 +253,7 @@ export async function findUserInSupabase(keyword: string): Promise<any | null> {
       {
         headers: getHeaders(),
         cache: 'no-store',
+        signal: AbortSignal.timeout(3500),
       }
     )
 
@@ -275,6 +277,7 @@ export async function findUserInSupabase(keyword: string): Promise<any | null> {
       {
         headers: getHeaders(),
         cache: 'no-store',
+        signal: AbortSignal.timeout(3500),
       }
     )
     if (resGuru.ok) {
@@ -293,6 +296,7 @@ export async function findUserInSupabase(keyword: string): Promise<any | null> {
       {
         headers: getHeaders(),
         cache: 'no-store',
+        signal: AbortSignal.timeout(3500),
       }
     )
     if (resSiswa.ok) {
